@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>블로거 스타일 수입·지출 통합 가계부</title>
+  <meta name="theme-color" content="#e69519" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="가계부" />
+  <title>스마트 달력 가계부</title>
+  <link id="appFavicon" rel="icon" type="image/png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" />
+  <link id="webManifestLink" rel="manifest" />
   <style>
     :root {
       --bg-cream: #fbf7ef;
@@ -1444,6 +1451,19 @@
               <div style="font-size:11.5px; color:var(--text-sub);">개인 지출이 0원인 날(오늘 및 과거)에 빨간색 ZERO 스탬프를 찍습니다.</div>
             </div>
             <input type="checkbox" id="settingShowZeroStamp" checked style="width:18px; height:18px;" />
+          </div>
+
+          <div class="form-card" style="background:#faf8f4; border-color:var(--border-strong);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img id="appIconPreviewImg" alt="가계부 앱 아이콘" style="width:48px; height:48px; border-radius:12px; border:1px solid var(--border-strong); box-shadow:var(--shadow-xs);" />
+                <div>
+                  <div style="font-size:13px; font-weight:800;">홈 화면 전용 앱 아이콘 적용됨</div>
+                  <div style="font-size:11.5px; color:var(--text-sub);">기존 G 로고 아이콘을 삭제한 뒤 다시 '홈 화면에 추가'하면 이 아이콘이 표시됩니다.</div>
+                </div>
+              </div>
+              <button type="button" onclick="downloadAppIconPng()" class="btn-secondary" style="font-size:11.5px; padding:6px 10px; white-space:nowrap;">PNG 저장</button>
+            </div>
           </div>
 
           <button type="button" onclick="saveGeneralSettings()" class="btn-primary" style="width:100%; padding:10px;">기본 설정 저장하기</button>
@@ -2911,6 +2931,135 @@
       setTimeout(() => toast.remove(), 2500);
     }
 
+    // =========================================================================
+    // 9. 전용 앱 아이콘(SVG -> PNG) 및 Web App Manifest 자동 생성
+    // =========================================================================
+    let generatedIcon512DataUrl = '';
+
+    function getAppIconSvgString() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fdfbf7"/>
+            <stop offset="100%" stop-color="#f5ede0"/>
+          </linearGradient>
+          <linearGradient id="topBar" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#d9480f"/>
+            <stop offset="100%" stop-color="#e69519"/>
+          </linearGradient>
+          <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffd43b"/>
+            <stop offset="100%" stop-color="#f59f00"/>
+          </linearGradient>
+        </defs>
+        <!-- 배경 카드 -->
+        <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+        <!-- 달력 본체 -->
+        <rect x="64" y="84" width="384" height="356" rx="44" fill="#ffffff" stroke="#4a3b32" stroke-width="14"/>
+        <!-- 달력 상단 헤더 -->
+        <path d="M64 128 C64 103.7 83.7 84 108 84 L404 84 C428.3 84 448 103.7 448 128 L448 176 L64 176 Z" fill="url(#topBar)"/>
+        <line x1="64" y1="176" x2="448" y2="176" stroke="#4a3b32" stroke-width="12"/>
+        <!-- 스프링 고리 -->
+        <rect x="148" y="54" width="24" height="58" rx="12" fill="#4a3b32"/>
+        <rect x="244" y="54" width="24" height="58" rx="12" fill="#4a3b32"/>
+        <rect x="340" y="54" width="24" height="58" rx="12" fill="#4a3b32"/>
+        <!-- 달력 칸 가이드 -->
+        <rect x="104" y="210" width="84" height="56" rx="12" fill="#fef3c7"/>
+        <rect x="214" y="210" width="84" height="56" rx="12" fill="#dbeafe"/>
+        <rect x="324" y="210" width="84" height="56" rx="12" fill="#f3efe6"/>
+        <rect x="104" y="286" width="84" height="56" rx="12" fill="#f3efe6"/>
+        <rect x="214" y="286" width="84" height="56" rx="12" fill="#ccfbf1"/>
+        <!-- ZERO 스탬프 -->
+        <g transform="translate(154, 376) rotate(-10)">
+          <circle cx="0" cy="0" r="34" fill="none" stroke="#c92a2a" stroke-width="5"/>
+          <circle cx="0" cy="0" r="27" fill="none" stroke="#c92a2a" stroke-width="2"/>
+          <text x="0" y="6" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="16" fill="#c92a2a">ZERO</text>
+        </g>
+        <!-- 우측 하단 골드 코인 배지 -->
+        <circle cx="378" cy="368" r="76" fill="url(#coinGrad)" stroke="#4a3b32" stroke-width="12"/>
+        <circle cx="378" cy="368" r="56" fill="none" stroke="#fff3bf" stroke-width="4" stroke-dasharray="10 6"/>
+        <text x="378" y="392" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="68" fill="#4a3b32">₩</text>
+      </svg>`;
+    }
+
+    function renderSvgToPngDataUrl(svgString, size) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve('');
+        };
+        img.src = url;
+      });
+    }
+
+    async function setupDynamicAppIconAndManifest() {
+      try {
+        const svgStr = getAppIconSvgString();
+        const [icon192, icon512] = await Promise.all([
+          renderSvgToPngDataUrl(svgStr, 192),
+          renderSvgToPngDataUrl(svgStr, 512)
+        ]);
+
+        if (!icon192 || !icon512) return;
+        generatedIcon512DataUrl = icon512;
+
+        const faviconEl = document.getElementById('appFavicon');
+        const appleIconEl = document.getElementById('appleTouchIcon');
+        const previewImgEl = document.getElementById('appIconPreviewImg');
+        if (faviconEl) faviconEl.href = icon192;
+        if (appleIconEl) appleIconEl.href = icon512;
+        if (previewImgEl) previewImgEl.src = icon192;
+
+        const startUrl = `${window.location.origin}${window.location.pathname}`;
+        const manifestObj = {
+          name: '스마트 달력 가계부',
+          short_name: '가계부',
+          description: '수입·지출·카드실적·회사대납 통합 달력 가계부',
+          start_url: startUrl,
+          scope: './',
+          display: 'standalone',
+          background_color: '#fbf7ef',
+          theme_color: '#e69519',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestEl = document.getElementById('webManifestLink');
+        if (manifestEl) manifestEl.href = manifestUrl;
+      } catch (e) {
+        console.error('아이콘 및 매니페스트 초기화 오류:', e);
+      }
+    }
+
+    window.downloadAppIconPng = function() {
+      if (!generatedIcon512DataUrl) {
+        showToast('아이콘 이미지를 준비 중입니다. 잠시 후 다시 시도해주세요.');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = generatedIcon512DataUrl;
+      a.download = '가계부_아이콘_512.png';
+      a.click();
+      showToast('가계부 아이콘 PNG 파일이 다운로드되었습니다.');
+    };
+
+    setupDynamicAppIconAndManifest();
     initStorageAndSync();
     renderAll();
   </script>
